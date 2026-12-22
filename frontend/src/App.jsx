@@ -25,21 +25,25 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
+  // Fetch all tasks
   const fetchTasks = async () => {
     try {
       setError("");
       const data = await getTasks();
-      setTasks(data);
+      setTasks(Array.isArray(data) ? data : []);
+      return true;
     } catch (err) {
       setError(
         err.response?.data?.message ||
           "Unable to load tasks. Please check the backend server."
       );
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
+  // Load tasks when component mounts
   useEffect(() => {
     const loadTasks = async () => {
       await fetchTasks();
@@ -48,6 +52,7 @@ function App() {
     loadTasks();
   }, []);
 
+  // Create or update a task
   const handleSaveTask = async (taskData) => {
     try {
       setError("");
@@ -63,14 +68,17 @@ function App() {
       }
 
       await fetchTasks();
+      return true;
     } catch (err) {
       setError(
         err.response?.data?.message ||
           "Unable to save task. Please try again."
       );
+      return false;
     }
   };
 
+  // Delete a task
   const handleDeleteTask = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this task?"
@@ -101,6 +109,7 @@ function App() {
     }
   };
 
+  // Dashboard statistics
   const totalTasks = tasks.length;
 
   const pendingTasks = tasks.filter(
@@ -115,8 +124,12 @@ function App() {
     (task) => task.status === "Completed"
   ).length;
 
+  // Search and filter tasks
   const filteredTasks = tasks.filter((task) => {
-    const matchesSearch = task.title
+    const taskTitle =
+      typeof task.title === "string" ? task.title : "";
+
+    const matchesSearch = taskTitle
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
 
@@ -139,6 +152,7 @@ function App() {
             <p>Organize your work and get things done.</p>
           </div>
 
+          {/* Dashboard Statistics */}
           <div className="stats-grid">
             <StatCard
               title="Total Tasks"
@@ -169,19 +183,21 @@ function App() {
             />
           </div>
 
+          {/* Success and Error Messages */}
           {error && (
-            <div className="message error-message">
+            <div className="message error-message" role="alert">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="message success-message">
+            <div className="message success-message" role="status">
               {success}
             </div>
           )}
 
           <div className="dashboard-grid">
+            {/* Task Form */}
             <section className="form-section">
               <TaskForm
                 key={editingTask?._id || "new-task"}
@@ -191,6 +207,7 @@ function App() {
               />
             </section>
 
+            {/* Task List */}
             <section className="tasks-section" id="tasks">
               <div className="section-heading">
                 <h2>My Tasks</h2>
@@ -199,6 +216,7 @@ function App() {
                 </span>
               </div>
 
+              {/* Search and Status Filter */}
               <div className="task-filters">
                 <input
                   type="text"
@@ -218,6 +236,7 @@ function App() {
                 </select>
               </div>
 
+              {/* Loading State */}
               {loading ? (
                 <p>Loading tasks...</p>
               ) : (

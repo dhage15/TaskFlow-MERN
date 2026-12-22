@@ -11,6 +11,7 @@ function TaskForm({ onAddTask, editingTask, onCancel }) {
       : ""
   );
   const [status, setStatus] = useState(editingTask?.status || "Pending");
+  const [saving, setSaving] = useState(false);
 
   const resetForm = () => {
     setTitle("");
@@ -20,7 +21,7 @@ function TaskForm({ onAddTask, editingTask, onCancel }) {
     setDueDate("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (title.trim().length < 3) {
@@ -28,15 +29,30 @@ function TaskForm({ onAddTask, editingTask, onCancel }) {
       return;
     }
 
-    onAddTask({
-      title: title.trim(),
-      description: description.trim(),
-      priority,
-      status,
-      dueDate: dueDate || null,
-    });
+    if (title.trim().length > 100) {
+      alert("Title cannot exceed 100 characters.");
+      return;
+    }
 
-    resetForm();
+    try {
+      setSaving(true);
+
+      const saved = await onAddTask({
+        title: title.trim(),
+        description: description.trim(),
+        priority,
+        status,
+        dueDate: dueDate || null,
+      });
+
+      if (saved) {
+        if (!editingTask) {
+          resetForm();
+        }
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -77,12 +93,16 @@ function TaskForm({ onAddTask, editingTask, onCancel }) {
         onChange={(e) => setDueDate(e.target.value)}
       />
 
-      <button type="submit">
-        {editingTask ? "Update Task" : "+ Add Task"}
+      <button type="submit" disabled={saving}>
+        {saving
+          ? "Saving..."
+          : editingTask
+            ? "Update Task"
+            : "+ Add Task"}
       </button>
 
       {editingTask && (
-        <button type="button" onClick={onCancel}>
+        <button type="button" onClick={onCancel} disabled={saving}>
           Cancel
         </button>
       )}
