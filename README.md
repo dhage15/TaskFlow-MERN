@@ -152,3 +152,27 @@ The frontend was also tested for task creation, editing, deletion, and dashboard
 **Vaishnavi Anil Dhage**
 
 GitHub: https://github.com/dhage15
+
+## AI Tool Usage – Code0
+
+Code0 was used during the development of the TaskFlow MERN application for planning and code review.
+
+### Activity 1: Project Planning
+- Used Code0 to prepare a frontend dashboard implementation plan.
+- Reviewed the proposed scope, including task management features and API integration.
+- The plan was saved for review.
+
+### Activity 2: Initial Code Review
+- Asked Code0 to review the existing MERN project.
+- Identified improvements related to task validation, API error handling, frontend loading states, and CRUD operations.
+- Reviewed the recommendations before applying changes.
+
+### Activity 3: Updated Code Review
+- Used Code0 to review the updated project changes.
+- Checked task creation, update and delete validation, form submission handling, and frontend error handling.
+- Used the review findings to identify further improvements.
+
+### Developer Contribution
+Code0 was used for planning and review. The developer manually implemented and tested the application changes, verified API responses using Postman, and maintained the GitHub repository.
+
+**Note:** Code0 review activities did not automatically modify project files.
